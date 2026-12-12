@@ -138,6 +138,57 @@ export function unhideProject(cwd: string): void {
   writeJsonAtomic(dataFile('hidden-projects.json'), { hidden: [...cur] })
 }
 
+/** Tail of a cwd without the drive letter, lowercased, separators unified — lets F:\X\y
+ *  and E:\X\y (same directory spelled through a remapped drive) compare equal */
+function cwdTail(s: string): string {
+  return String(s || '')
+    .toLowerCase()
+    .replace(/^[A-Za-z]:[\\/]*/, '')
+    .replace(/[\\/]+/g, '-')
+}
+
+/** The renderer groups history by the cwd each jsonl self-reports. A drive remap (or a
+ *  session started under a different drive spelling) splits one project into several
+ *  groups. Within one on-disk project dir, if every cwd only differs by the drive letter,
+ *  rewrite them all to the spelling that currently exists on disk (oldest as fallback). */
+function canonicalizeGroupCwd(items: NativeSessionInfo[]): void {
+  const byDir = new Map<string, Map<string, number>>()
+  for (const it of items) {
+    if (!it.cwd) continue
+    let variants = byDir.get(it.projectEncoded)
+    if (!variants) {
+      variants = new Map()
+      byDir.set(it.projectEncoded, variants)
+    }
+    variants.set(it.cwd, (variants.get(it.cwd) || 0) + 1)
+  }
+  for (const [enc, variants] of byDir) {
+    if (variants.size < 2) continue
+    const tails = new Set([...variants.keys()].map(cwdTail))
+    if (tails.size !== 1) continue
+    let want = ''
+    for (const cwd of variants.keys()) {
+      if (want) break
+      try {
+        if (fs.existsSync(cwd)) want = cwd
+      } catch {
+        // Skip paths that cannot be probed
+      }
+    }
+    if (!want) {
+      let best = Infinity
+      for (const it of items) {
+        if (it.projectEncoded === enc && variants.has(it.cwd) && it.lastTs < best) {
+          best = it.lastTs
+          want = it.cwd
+        }
+      }
+    }
+    if (!want) want = [...variants.keys()][0]
+    for (const it of items) if (it.projectEncoded === enc) it.cwd = want
+  }
+}
+
 export function scanNativeSessions(limit = DEFAULT_HISTORY_LIMIT): NativeSessionInfo[] {
   const root = projectsRoot()
   if (!fs.existsSync(root)) return []
@@ -190,6 +241,7 @@ export function scanNativeSessions(limit = DEFAULT_HISTORY_LIMIT): NativeSession
     item.cwd = head.cwd || decodeEncodedDir(item.projectEncoded)
     item.permissionMode = head.permissionMode || 'default'
   }
+  canonicalizeGroupCwd(top)
   return top
 }
 
