@@ -1,6 +1,7 @@
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
+import { dataFile } from './dataDir'
 import { t } from './i18n'
 import { IS_WIN } from './platform'
 
@@ -75,7 +76,22 @@ function readHead(jsonlPath: string): HeadInfo {
   return info
 }
 
-export function scanNativeSessions(limit = 60): NativeSessionInfo[] {
+/** Max history sessions returned when the user has not configured a limit */
+const DEFAULT_HISTORY_LIMIT = 500
+
+/** User-configured cap (settings.json `maxHistory`); falls back to the default when unset/invalid */
+export function historyLimit(): number {
+  try {
+    const v = Number(
+      (JSON.parse(fs.readFileSync(dataFile('settings.json'), 'utf-8')) as { maxHistory?: unknown }).maxHistory
+    )
+    return Number.isFinite(v) && v > 0 ? Math.floor(v) : DEFAULT_HISTORY_LIMIT
+  } catch {
+    return DEFAULT_HISTORY_LIMIT
+  }
+}
+
+export function scanNativeSessions(limit = DEFAULT_HISTORY_LIMIT): NativeSessionInfo[] {
   const root = projectsRoot()
   if (!fs.existsSync(root)) return []
   const found: NativeSessionInfo[] = []

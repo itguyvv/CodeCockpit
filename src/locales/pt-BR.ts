@@ -140,6 +140,9 @@ const ptBR: Translation = {
   'settings.defaultMode': 'Modo de permissão padrão',
   'settings.defaultModel': 'Modelo padrão',
   'settings.saveDefaults': 'Salvar padrões',
+  'settings.maxHistory': 'Máx. de sessões exibidas no histórico',
+  'settings.maxHistoryHint':
+    'O histórico mostra as N sessões mais recentes. Remova projetos concluídos pela barra lateral para liberar vagas.',
   'settings.defaultScrollback': 'Rolagem do terminal',
   'settings.scrollbackHint': 'Linhas mantidas por terminal para rolar de volta. Vale para terminais abertos após a alteração.',
   'settings.defaultsSaved': 'Padrões salvos — vale para as sessões criadas a partir de agora',

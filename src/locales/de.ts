@@ -139,6 +139,9 @@ const de: Translation = {
   'settings.defaultMode': 'Standard-Berechtigungsmodus',
   'settings.defaultModel': 'Standardmodell',
   'settings.saveDefaults': 'Standardwerte speichern',
+  'settings.maxHistory': 'Max. angezeigte Verlaufssitzungen',
+  'settings.maxHistoryHint':
+    'Der Verlauf zeigt die N zuletzt aktiven Sitzungen. Abgeschlossene Projekte können per Rechtsklick in der Seitenleiste entfernt werden, um Slots frei zu machen.',
   'settings.defaultScrollback': 'Terminal-Scrollback',
   'settings.scrollbackHint': 'Zeilen pro Terminal zum Zurückscrollen. Gilt für Terminals, die nach der Änderung geöffnet werden.',
   'settings.defaultsSaved': 'Gespeichert — gilt für alle neu erstellten Sitzungen',

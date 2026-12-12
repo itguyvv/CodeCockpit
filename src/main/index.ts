@@ -65,6 +65,8 @@ interface AppSettings {
   confirmExit?: boolean
   /** xterm scrollback lines for new terminals */
   scrollback?: number
+  /** Max history sessions shown in the sidebar panel (most recently active first) */
+  maxHistory?: number
   /** Opt-in system notification when a session goes idle while the window is unfocused */
   notifyOnIdle?: boolean
   /** Opt-in: also surface the window and switch to the session when that notification fires */

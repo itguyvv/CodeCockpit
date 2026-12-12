@@ -135,6 +135,9 @@ const ja: Translation = {
   'settings.defaultMode': '既定の権限モード',
   'settings.defaultModel': '既定のモデル',
   'settings.saveDefaults': '既定値を保存',
+  'settings.maxHistory': '履歴セッションの最大表示数',
+  'settings.maxHistoryHint':
+    '履歴は最後にアクティブだった順に上位 N 件まで表示されます。完了したプロジェクトはサイドバーのグループを右クリックして「プロジェクトを削除」で枠を空けられます。そのディレクトリで再度セッションを開始すると自動的に復元されます。',
   'settings.defaultScrollback': 'ターミナルのスクロールバック',
   'settings.scrollbackHint': 'ターミナルごとに保持するスクロールバック行数。変更後に開いたターミナルに適用されます。',
   'settings.defaultsSaved': '既定値を保存しました。以後の新規セッションに適用されます',

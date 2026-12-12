@@ -131,6 +131,8 @@ const zhCN: Translation = {
   'settings.defaultMode': '默认权限模式',
   'settings.defaultModel': '默认模型',
   'settings.saveDefaults': '保存默认设置',
+  'settings.maxHistory': '历史会话最大显示数',
+  'settings.maxHistoryHint': '历史会话按最后活动时间取前 N 条。做完的项目可在侧栏分组上右键「移除项目」腾出名额，重新在该目录开会话会自动恢复。',
   'settings.defaultScrollback': '终端回滚行数',
   'settings.scrollbackHint': '每个终端保留的可回看行数，对修改后新开的终端生效。',
   'settings.defaultsSaved': '默认设置已保存，之后新建的会话生效',

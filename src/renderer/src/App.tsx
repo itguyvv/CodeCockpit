@@ -73,6 +73,7 @@ function AppInner(): JSX.Element {
   const handleSettingsChanged = useCallback((patch: Partial<AppSettings>) => {
     if (patch.engines) setEnginesOn(patch.engines)
     if (patch.scrollback !== undefined) setScrollback(patch.scrollback)
+    if (patch.maxHistory !== undefined) setHistoryVer((v) => v + 1)
   }, [])
 
   useEffect(() => {
