@@ -7,6 +7,7 @@ import { unzipSync, zipSync, type Zippable } from 'fflate'
 import { IS_LINUX, IS_MAC, IS_WIN } from './services/platform'
 import { getAppRoot, getDataDir, setDataDir, dataFile, writeJsonAtomic } from './services/dataDir'
 import { loadAliases, setAlias, loadProjects, setProjectPinned, touchProject } from './services/projectMeta'
+import { unhideProject, setHiddenProject } from './services/jsonl'
 import { resolveRuleFile, readRuleFile, writeRuleFile, type RuleRef } from './services/rules'
 import { t, setLocale } from './services/i18n'
 import { findGitBash } from './services/claude'
@@ -150,6 +151,8 @@ function registerIpc(): void {
     }
     rememberCwd(cwd)
     touchProject(cwd)
+    // A session created in a previously hidden project brings its history back
+    unhideProject(cwd)
     const s = readSettings()
     return createSession({
       cwd,
@@ -510,6 +513,10 @@ function registerIpc(): void {
   ipcMain.handle('projects:load', () => loadProjects())
   ipcMain.handle('projects:setPinned', (_e, p: { cwd: string; pinned: boolean }) =>
     setProjectPinned(p.cwd, !!p.pinned)
+  )
+  // Hide/unhide a project group in the history panel (accepts a cwd or an on-disk encoded dir name)
+  ipcMain.handle('projects:hide', (_e, p: { encoded?: string; cwd?: string; hidden: boolean }) =>
+    setHiddenProject(p?.encoded ?? p?.cwd ?? '', !!p?.hidden)
   )
 
   // Rule files (CLAUDE.md / AGENTS.md): the renderer sends scopes only — paths are resolved

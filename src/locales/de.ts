@@ -86,6 +86,9 @@ const de: Translation = {
   'ctx.pinProject': '📌 Projekt anheften',
   'ctx.unpinProject': '📌 Projekt lösen',
   'ctx.projectRules': '📝 Projektregeln…',
+  'ctx.removeProject': '🚫 Projekt entfernen (Verlauf ausblenden)',
+  'ctx.removeProjectTip':
+    'Blendet den Verlauf dieses Projekts aus, um Slots für andere Projekte frei zu machen. Eine neue Sitzung in diesem Verzeichnis stellt ihn wieder her.',
   'ctx.newSession': '✚ Neue Sitzung hier',
   'rules.title': '📝 Regeldateien',
   'rules.tabGlobalClaude': 'Globale CLAUDE.md',

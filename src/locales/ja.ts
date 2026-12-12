@@ -83,6 +83,9 @@ const ja: Translation = {
   'ctx.pinProject': '📌 プロジェクトをピン留め',
   'ctx.unpinProject': '📌 プロジェクトのピン留めを解除',
   'ctx.projectRules': '📝 プロジェクトのルールファイル…',
+  'ctx.removeProject': '🚫 プロジェクトを削除（履歴を非表示）',
+  'ctx.removeProjectTip':
+    '完了したプロジェクトの履歴をパネルから隠し、他のプロジェクトに枠を譲ります。そのディレクトリで新しいセッションを開始すると自動的に表示が復元されます。',
   'ctx.newSession': '✚ ここで新規セッション',
   'rules.title': '📝 ルールファイル',
   'rules.tabGlobalClaude': 'グローバル CLAUDE.md',

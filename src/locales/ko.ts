@@ -82,6 +82,9 @@ const ko: Translation = {
   'ctx.pinProject': '📌 프로젝트 고정',
   'ctx.unpinProject': '📌 프로젝트 고정 해제',
   'ctx.projectRules': '📝 프로젝트 규칙 파일…',
+  'ctx.removeProject': '🚫 프로젝트 제거(기록 숨기기)',
+  'ctx.removeProjectTip':
+    '완료된 프로젝트의 기록을 패널에서 숨겨 다른 프로젝트에 슬롯을 확보합니다. 해당 디렉터리에서 새 세션을 시작하면 자동으로 다시 표시됩니다.',
   'ctx.newSession': '✚ 여기서 새 세션',
   'rules.title': '📝 규칙 파일',
   'rules.tabGlobalClaude': '전역 CLAUDE.md',

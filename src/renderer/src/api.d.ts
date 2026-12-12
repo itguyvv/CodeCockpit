@@ -233,6 +233,7 @@ export interface WorkbenchApi {
   aliasesSet: (cwd: string, alias: string) => Promise<Record<string, string>>
   projectsLoad: () => Promise<ProjectEntry[]>
   projectsSetPinned: (cwd: string, pinned: boolean) => Promise<ProjectEntry[]>
+  projectsHide: (encoded: string, hidden: boolean) => Promise<string[]>
   rulesPaths: () => Promise<{ claudeGlobal: string; codexGlobal: string; opencodeGlobal: string }>
   rulesRead: (ref: RuleRef) => Promise<RuleFile>
   rulesWrite: (ref: RuleRef, content: string, crlf: boolean) => Promise<string>
