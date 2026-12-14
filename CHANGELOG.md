@@ -4,15 +4,18 @@ All notable changes to CodeCockpit are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.7.0] - 2026-12-14
 
 ### Added
 
 - **Codex subscription usage is now visible at a glance.** The status bar shows the ChatGPT plan's two rate-limit windows — the 5-hour rolling window and the weekly window — as `5h 10% · 7d 21%`, with the plan type and reset countdowns in the tooltip. The numbers come from the same codex rollout files the app already tails (each model turn carries the account's rate-limit snapshot), so there are no extra API calls, and the chip turns amber once either window passes 80%.
+- **Configurable cap on native history sessions** (PR #2 by @zelosy). The History panel previously listed a fixed 60 most-recent sessions per project; the limit is now adjustable in Settings (1–2000, default 500) so long-running projects can browse their full backlog.
+- **Project groups can be hidden from the sidebar** (PR #3 by @zelosy). Right-clicking a project group offers Remove Project, which collapses it until the project is opened again; removals persist per drive-agnostic key and restoring the hidden list is one click in the same menu.
 
 ### Fixed
 
-- **Mouse-wheel scrolling through codex history moved one line per notch.** Codex scrolls its transcript exactly one line per SGR mouse report, and xterm.js forwards at most one report per wheel event while dropping small deltas — a full notch crawled a single line, and high-resolution wheels fared even worse. While the application has mouse tracking enabled, the terminal now synthesizes one report per ~40px of wheel delta (three lines per standard notch) with fractional accumulation, so browsing history feels like a normal scroll; engines without mouse reporting keep the native scrollback behavior.
+- **Mouse-wheel scrolling through codex history moved one line per notch.** Codex scrolls its transcript exactly one line per SGR mouse report, and xterm.js forwards at most one report per wheel event while dropping small deltas — a full notch crawled a single line, and high-resolution wheels fared even worse. While the application has mouse tracking enabled, the terminal now synthesizes one report per ~40px of wheel delta (three lines per standard notch) with fractional accumulation, so browsing history feels like a normal scroll; engines without mouse reporting keep the native scrollback behavior. Rapid consecutive notches ramp the step up to ~9 lines (and decay back within about a second of slowing down), matching the acceleration behavior of professional TUI clients while leaving trackpad momentum untouched.
+- **History groups duplicated when the same project was reached through different drive spellings** (PR #4 by @zelosy). The canonicalization now re-remaps drive letters, so sessions opened under a mapped-network-drive alias merge into the same group as the original path instead of forking a second group.
 
 ## [1.6.3] - 2026-11-23
 
