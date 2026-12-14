@@ -470,6 +470,12 @@ function AppInner(): JSX.Element {
     void window.api.aliasesSet(cwd, alias).then(setAliases)
   }, [])
 
+  // Hide a project group's history from the sidebar panel (re-created on next session there)
+  const handleHideProject = useCallback((encoded: string) => {
+    if (!encoded) return
+    void window.api.projectsHide(encoded, true).then(() => setHistoryVer((v) => v + 1))
+  }, [])
+
   // Pinned-project list for the new-session modal
   const handlePinProject = useCallback((cwd: string, pinned: boolean) => {
     void window.api.projectsSetPinned(cwd, pinned).then((list) => {
@@ -641,6 +647,7 @@ function AppInner(): JSX.Element {
             onSetAlias={handleSetAlias}
             onPinProject={handlePinProject}
             onProjectRules={(cwd) => setShowRules({ projectCwd: cwd })}
+            onHideProject={handleHideProject}
             onNewSession={handleNewInDir}
             onDelete={handleDelete}
             onRemoveActive={handleRemoveActive}

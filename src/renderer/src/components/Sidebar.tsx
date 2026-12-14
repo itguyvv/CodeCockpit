@@ -46,6 +46,8 @@ interface MenuState {
   sessionKey: string // active: internal id; history: claudeSessionId; group: cwd
   title: string
   cwd: string // group menus only: the directory the alias applies to
+  /** group menus only: the group key (= on-disk encoded project dir for the claude engine) */
+  encoded?: string
 }
 
 interface Props {
@@ -70,6 +72,8 @@ interface Props {
   onPinProject: (cwd: string, pinned: boolean) => void
   /** Open the rule-file editor on this project's CLAUDE.md / AGENTS.md */
   onProjectRules: (cwd: string) => void
+  /** Hide a project group's history from the panel (group key = encoded project dir) */
+  onHideProject: (encoded: string) => void
   /** Start (and switch to) a fresh session in this group's directory */
   onNewSession: (cwd: string) => void
   /** Normalized cwd → pinned state (for the group menu label) */
@@ -100,6 +104,7 @@ export default function Sidebar({
   onSetAlias,
   onPinProject,
   onProjectRules,
+  onHideProject,
   onNewSession,
   pinnedProjects,
   onDelete,
@@ -248,11 +253,19 @@ export default function Sidebar({
     setMenu({ x: e.clientX, y: e.clientY, kind, sessionKey: key, title, cwd: '' })
   }
 
-  const openGroupMenu = (e: React.MouseEvent, cwd: string, project: string): void => {
+  const openGroupMenu = (e: React.MouseEvent, cwd: string, project: string, encoded: string): void => {
     e.preventDefault()
     e.stopPropagation()
     const alias = aliases[normalizeCwd(cwd, isWin)] ?? ''
-    setMenu({ x: e.clientX, y: e.clientY, kind: 'group', sessionKey: cwd, title: alias || project, cwd })
+    setMenu({
+      x: e.clientX,
+      y: e.clientY,
+      kind: 'group',
+      sessionKey: cwd,
+      title: alias || project,
+      cwd,
+      encoded: encoded || ''
+    })
   }
 
   const submitRename = (): void => {
@@ -447,7 +460,7 @@ export default function Sidebar({
                 setDragGroup(g.key)
               }}
               onDragEnd={clearHistoryDrag}
-              onContextMenu={(e) => g.cwd && openGroupMenu(e, g.cwd, g.project)}
+              onContextMenu={(e) => g.cwd && openGroupMenu(e, g.cwd, g.project, g.key)}
             >
               <span className="group-grip">⠿</span>
               <span className={`group-chevron ${open ? 'open' : ''}`}>▸</span>
@@ -568,6 +581,18 @@ export default function Sidebar({
                 }}
               >
                 {t('ctx.projectRules')}
+              </button>
+              <button
+                className="ctx-danger"
+                title={t('ctx.removeProjectTip')}
+                onClick={() => {
+                  const encoded = menu.encoded
+                  setMenu(null)
+                  if (!encoded) return
+                  onHideProject(encoded)
+                }}
+              >
+                {t('ctx.removeProject')}
               </button>
             </>
           ) : (

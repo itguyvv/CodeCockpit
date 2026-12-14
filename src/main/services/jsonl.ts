@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { dataFile } from './dataDir'
+import { dataFile, writeJsonAtomic } from './dataDir'
 import { t } from './i18n'
 import { IS_WIN } from './platform'
 
@@ -91,9 +91,58 @@ export function historyLimit(): number {
   }
 }
 
+/** Project groups the user removed from the history panel. Stored as on-disk encoded
+ *  project dir names (e.g. E--Desktop-AIWORK) so nothing depends on lossy path decoding. */
+export function loadHiddenProjects(): Set<string> {
+  try {
+    const raw = JSON.parse(fs.readFileSync(dataFile('hidden-projects.json'), 'utf-8')) as { hidden?: unknown }
+    return new Set(Array.isArray(raw.hidden) ? raw.hidden.filter((x): x is string => typeof x === 'string') : [])
+  } catch {
+    return new Set()
+  }
+}
+
+/** Accepts either a cwd or an on-disk encoded project dir name; returns the encoded key. */
+function encodedProjectKey(v: string): string {
+  const s = String(v || '').trim()
+  if (!s) return ''
+  return /[\\/]/.test(s) ? encodeProjectDir(s) : s
+}
+
+/** Hide/unhide a project group in the history panel; returns the updated hidden list */
+export function setHiddenProject(encoded: string, hidden: boolean): string[] {
+  const key = encodedProjectKey(encoded)
+  if (key) {
+    const cur = loadHiddenProjects()
+    if (hidden) cur.add(key)
+    else cur.delete(key)
+    writeJsonAtomic(dataFile('hidden-projects.json'), { hidden: [...cur] })
+  }
+  return [...loadHiddenProjects()]
+}
+
+/** Strip the drive-letter prefix so E--a-b and F--a-b compare equal after a drive remap */
+function stripDrivePrefix(s: string): string {
+  return String(s || '').replace(/^[A-Za-z]-/, '')
+}
+
+/** Re-adding a project (a new session in that directory) brings its history back */
+export function unhideProject(cwd: string): void {
+  if (!cwd) return
+  const enc = encodeProjectDir(cwd)
+  const tail = stripDrivePrefix(enc)
+  const cur = loadHiddenProjects()
+  const doomed = [...cur].filter((h) => h === enc || stripDrivePrefix(h) === tail)
+  if (!doomed.length) return
+  for (const k of doomed) cur.delete(k)
+  writeJsonAtomic(dataFile('hidden-projects.json'), { hidden: [...cur] })
+}
+
 export function scanNativeSessions(limit = DEFAULT_HISTORY_LIMIT): NativeSessionInfo[] {
   const root = projectsRoot()
   if (!fs.existsSync(root)) return []
+  const hidden = loadHiddenProjects()
+  const hiddenTails = new Set([...hidden].map(stripDrivePrefix))
   const found: NativeSessionInfo[] = []
   let encodedDirs: string[] = []
   try {
@@ -102,6 +151,7 @@ export function scanNativeSessions(limit = DEFAULT_HISTORY_LIMIT): NativeSession
     return []
   }
   for (const encoded of encodedDirs) {
+    if (hidden.has(encoded) || hiddenTails.has(stripDrivePrefix(encoded))) continue
     const dir = path.join(root, encoded)
     try {
       if (!fs.statSync(dir).isDirectory()) continue

@@ -86,6 +86,9 @@ const ru: Translation = {
   'ctx.pinProject': '📌 Закрепить проект',
   'ctx.unpinProject': '📌 Открепить проект',
   'ctx.projectRules': '📝 Правила проекта…',
+  'ctx.removeProject': '🚫 Убрать проект (скрыть историю)',
+  'ctx.removeProjectTip':
+    'Скрывает историю этого проекта, освобождая место для других. Новая сессия в этом каталоге вернёт его автоматически.',
   'ctx.newSession': '✚ Новая сессия здесь',
   'rules.title': '📝 Файлы правил',
   'rules.tabGlobalClaude': 'Глобальный CLAUDE.md',

@@ -87,6 +87,9 @@ const es: Translation = {
   'ctx.pinProject': '📌 Fijar proyecto',
   'ctx.unpinProject': '📌 Quitarlo de fijados',
   'ctx.projectRules': '📝 Reglas del proyecto…',
+  'ctx.removeProject': '🚫 Quitar proyecto (ocultar su historial)',
+  'ctx.removeProjectTip':
+    'Oculta el historial de este proyecto para liberar espacio para otros. Una nueva sesión en ese directorio lo restaura automáticamente.',
   'ctx.newSession': '✚ Nueva sesión aquí',
   'rules.title': '📝 Archivos de reglas',
   'rules.tabGlobalClaude': 'CLAUDE.md global',

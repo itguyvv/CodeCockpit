@@ -84,6 +84,9 @@ const en = {
   'ctx.pinProject': '📌 Pin project',
   'ctx.unpinProject': '📌 Unpin project',
   'ctx.projectRules': '📝 Project rules…',
+  'ctx.removeProject': '🚫 Remove project (hide its history)',
+  'ctx.removeProjectTip':
+    "Hide this project's history to free slots for other projects. Starting a new session in that directory restores it.",
   'ctx.newSession': '✚ New session here',
   'rules.title': '📝 Rule files',
   'rules.tabGlobalClaude': 'Global CLAUDE.md',

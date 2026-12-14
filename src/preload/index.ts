@@ -152,6 +152,8 @@ const api = {
     pinned: boolean
   ): Promise<Array<{ cwd: string; path: string; addedAt: number; lastUsedAt: number; pinned: boolean }>> =>
     ipcRenderer.invoke('projects:setPinned', { cwd, pinned }),
+  projectsHide: (encoded: string, hidden: boolean): Promise<string[]> =>
+    ipcRenderer.invoke('projects:hide', { encoded, hidden }),
   rulesPaths: (): Promise<{ claudeGlobal: string; codexGlobal: string; opencodeGlobal: string }> =>
     ipcRenderer.invoke('rules:paths'),
   rulesRead: (

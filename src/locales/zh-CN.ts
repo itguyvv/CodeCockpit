@@ -79,6 +79,8 @@ const zhCN: Translation = {
   'ctx.pinProject': '📌 固定项目',
   'ctx.unpinProject': '📌 取消固定项目',
   'ctx.projectRules': '📝 项目规则文件…',
+  'ctx.removeProject': '🚫 移除项目（不再显示历史）',
+  'ctx.removeProjectTip': '该项目做完后从面板隐藏，腾出的名额可以让给别的项目；以后在该目录新建会话会自动恢复显示',
   'ctx.newSession': '✚ 在此新建会话',
   'rules.title': '📝 规则文件',
   'rules.tabGlobalClaude': '全局 CLAUDE.md',

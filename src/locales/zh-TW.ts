@@ -79,6 +79,8 @@ const zhTW: Translation = {
   'ctx.pinProject': '📌 釘選專案',
   'ctx.unpinProject': '📌 取消釘選專案',
   'ctx.projectRules': '📝 專案規則檔案…',
+  'ctx.removeProject': '🚫 移除專案（不再顯示歷史）',
+  'ctx.removeProjectTip': '該專案完成後從面板隱藏，騰出的名額可以讓給別的專案；之後在該目錄新建會話會自動恢復顯示',
   'ctx.newSession': '✚ 在此新增會話',
   'rules.title': '📝 規則檔案',
   'rules.tabGlobalClaude': '全域 CLAUDE.md',
