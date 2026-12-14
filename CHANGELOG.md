@@ -4,6 +4,12 @@ All notable changes to CodeCockpit are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- **Mouse-wheel scrolling through codex history moved one line per notch.** Codex scrolls its transcript exactly one line per SGR mouse report, and xterm.js forwards at most one report per wheel event while dropping small deltas — a full notch crawled a single line, and high-resolution wheels fared even worse. While the application has mouse tracking enabled, the terminal now synthesizes one report per ~40px of wheel delta (three lines per standard notch) with fractional accumulation, so browsing history feels like a normal scroll; engines without mouse reporting keep the native scrollback behavior.
+
 ## [1.6.3] - 2026-11-23
 
 ### Fixed
