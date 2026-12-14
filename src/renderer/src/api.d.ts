@@ -265,6 +265,8 @@ export interface WorkbenchApi {
   onSessionId: (cb: (id: string, claudeSessionId: string) => void) => () => void
   onBusy: (cb: (id: string, busy: boolean, bg: number) => void) => () => void
   onStatus: (cb: (id: string, status: SessionStatus) => void) => () => void
+  getCodexUsage: () => Promise<CodexUsage | null>
+  onCodexUsage: (cb: (usage: CodexUsage) => void) => () => void
   onFocus: (cb: (id: string) => void) => () => void
   onCreated: (cb: (s: CreatedSession) => void) => () => void
   onUpdate: (cb: (version: string, url: string) => void) => () => void

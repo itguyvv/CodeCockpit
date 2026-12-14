@@ -16,7 +16,7 @@ import {
   deleteNativeSession,
   type NativeSessionInfo
 } from './jsonl'
-import { SessionTailer, resolveSessionFile, sessionFilePath, type SessionStatus } from './jsonlTail'
+import { SessionTailer, resolveSessionFile, sessionFilePath, type CodexUsage, type SessionStatus } from './jsonlTail'
 import { buildEngineArgs, engineBin, isEngineId, type EngineId } from './engines'
 import { injectionEnv } from './providers'
 import { IS_MAC, IS_WIN } from './platform'
@@ -182,10 +182,38 @@ const statusTimer = setInterval(() => {
   if (dirtyStatus.size === 0) return
   for (const id of dirtyStatus) {
     const st = statusBySession.get(id)
-    if (st) broadcast('pty:status', { id, status: st })
+    if (st) {
+      broadcast('pty:status', { id, status: st })
+      if (st.codexUsage) rememberCodexUsage(st.codexUsage)
+    }
   }
   dirtyStatus.clear()
 }, 800)
+
+// ── account-level codex subscription usage ──
+// Every codex session's tailer reports the same account snapshot; keep the latest one
+// persisted so the status-bar chip has data on startup, before any session is running
+let codexUsageCache: CodexUsage | null = null
+try {
+  codexUsageCache = JSON.parse(fs.readFileSync(dataFile('codex-usage.json'), 'utf-8')) as CodexUsage
+} catch {
+  // Absent on first run
+}
+
+function rememberCodexUsage(u: CodexUsage): void {
+  if (codexUsageCache && JSON.stringify(codexUsageCache) === JSON.stringify(u)) return
+  codexUsageCache = u
+  try {
+    writeJsonAtomic(dataFile('codex-usage.json'), u)
+  } catch {
+    // Best effort
+  }
+  broadcast('usage:codex', u)
+}
+
+export function getCodexUsage(): CodexUsage | null {
+  return codexUsageCache
+}
 
 function ensureTailer(live: LiveProc): void {
   if (live.tailer || !live.record.claudeSessionId) return

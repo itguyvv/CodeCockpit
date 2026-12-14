@@ -29,6 +29,7 @@ import {
   setMode,
   changeDir,
   getStatus,
+  getCodexUsage,
   listNativeSessions,
   deleteHistorySession,
   renameSession,
@@ -179,6 +180,7 @@ function registerIpc(): void {
   ipcMain.handle('session:setMode', (_e, p: { id: string; mode: PermissionMode }) => setMode(p.id, p.mode))
   ipcMain.handle('session:changeDir', (_e, p: { id: string; cwd: string }) => changeDir(p.id, p.cwd))
   ipcMain.handle('session:getStatus', (_e, id: string) => getStatus(id))
+  ipcMain.handle('usage:codex:get', () => getCodexUsage())
   ipcMain.handle('sessions:native', (_e, engine: EngineId) => listNativeSessions(isEngineId(engine) ? engine : 'claude'))
   ipcMain.handle('session:rename', (_e, p: { claudeSessionId: string; title: string }) =>
     renameSession(p.claudeSessionId, p.title)

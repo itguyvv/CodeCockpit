@@ -56,6 +56,8 @@ function AppInner(): JSX.Element {
   const [enginesOn, setEnginesOn] = useState<Partial<Record<EngineId, boolean>>>({})
   const [scrollback, setScrollback] = useState(2000)
   const [remoteClients, setRemoteClients] = useState(0)
+  /** Account-level codex usage pushed by the main process (persisted, survives restarts) */
+  const [pushedUsage, setPushedUsage] = useState<CodexUsage | null>(null)
   const termRef = useRef<TerminalHandle>(null)
 
   const active = sessions.find((s) => s.id === activeId) ?? null
@@ -77,6 +79,10 @@ function AppInner(): JSX.Element {
     }
     return best
   }, [sessions, statuses])
+
+  // The pushed snapshot is always the freshest (it updates with every codex turn); the
+  // session-derived one is a fallback for older main processes without the push event
+  const chipUsage = pushedUsage ?? codexUsage
 
   // Engines whose CLI was found and that are enabled in settings (default = enabled)
   const enabledEngines = engineInfos.filter(
@@ -233,6 +239,9 @@ function AppInner(): JSX.Element {
     const offStatus = window.api.onStatus((id, st) =>
       setStatuses((prev) => ({ ...prev, [id]: st }))
     )
+    const offCodexUsage = window.api.onCodexUsage(setPushedUsage)
+    // Startup pull: the persisted snapshot makes the chip show before any session runs
+    void window.api.getCodexUsage().then(setPushedUsage)
     const offUpdate = window.api.onUpdate((version, url) =>
       showToast(t('update.available', { version }), 5_000, url)
     )
@@ -251,6 +260,7 @@ function AppInner(): JSX.Element {
       offSid()
       offBusy()
       offStatus()
+      offCodexUsage()
       offUpdate()
       offRemoteClients()
       offRemoteEvent()
@@ -755,18 +765,18 @@ function AppInner(): JSX.Element {
               : t('statusbar.opencodeMissing')}
           </span>
         )}
-        {engineTab === 'codex' && codexUsage && (
+        {engineTab === 'codex' && chipUsage && (
           <span
-            className={`status-usage ${Math.max(codexUsage.primaryPercent, codexUsage.secondaryPercent) >= 80 ? 'warn' : ''}`}
+            className={`status-usage ${Math.max(chipUsage.primaryPercent, chipUsage.secondaryPercent) >= 80 ? 'warn' : ''}`}
             title={t('statusbar.codexUsage', {
-              plan: codexUsage.plan,
-              p: codexUsage.primaryPercent,
-              pr: fmtRemaining(codexUsage.primaryResetAt),
-              s: codexUsage.secondaryPercent,
-              sr: fmtRemaining(codexUsage.secondaryResetAt)
+              plan: chipUsage.plan,
+              p: chipUsage.primaryPercent,
+              pr: fmtRemaining(chipUsage.primaryResetAt),
+              s: chipUsage.secondaryPercent,
+              sr: fmtRemaining(chipUsage.secondaryResetAt)
             })}
           >
-            5h {codexUsage.primaryPercent}% · 7d {codexUsage.secondaryPercent}%
+            5h {chipUsage.primaryPercent}% · 7d {chipUsage.secondaryPercent}%
           </span>
         )}
         {engineTab === 'claude' &&

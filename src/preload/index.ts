@@ -239,6 +239,8 @@ const api = {
       const { id, status } = p as { id: string; status: unknown }
       cb(id, status)
     }),
+  getCodexUsage: (): Promise<unknown> => ipcRenderer.invoke('usage:codex:get'),
+  onCodexUsage: (cb: (usage: unknown) => void): Unsubscribe => on('usage:codex', (p) => cb(p)),
   onFocus: (cb: (id: string) => void): Unsubscribe =>
     on('pty:focus', (p) => {
       const { id } = p as { id: string }

@@ -781,6 +781,7 @@ input:focus {
 
 /* Codex subscription usage chip (5h / weekly windows) */
 .status-usage {
+  flex: none;
   color: var(--fg-dim);
   letter-spacing: 0.02em;
 }

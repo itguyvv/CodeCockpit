@@ -1,10 +1,10 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { encodeProjectDir, projectsRoot } from './jsonl'
-import { emptyStatus, normalizeTodos, type SessionStatus } from './status'
+import { emptyStatus, normalizeTodos, type CodexUsage, type SessionStatus } from './status'
 import { clipToolInput, clipToolOutput, type RemoteMessage } from './conversation'
 
-export { emptyStatus, type SessionStatus }
+export { emptyStatus, type CodexUsage, type SessionStatus }
 
 /** API pricing table (USD per million tokens), matched by model-name substring */
 const PRICING: Array<{ match: string; in: number; out: number; cacheRead: number; cacheWrite: number }> = [
