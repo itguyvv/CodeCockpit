@@ -208,6 +208,7 @@ const de: Translation = {
   'statusbar.opencodeCli': 'OpenCode: {ver}',
   'statusbar.opencodeMissing': 'OpenCode-CLI nicht gefunden',
   'statusbar.codexCli': 'Codex: {ver}',
+  'statusbar.codexUsage': '{plan}-Plan — 5-h-Fenster {p}% verbraucht (Reset in {pr}) · wöchentlich {s}% verbraucht (Reset in {sr})',
   'statusbar.codexMissing': 'Codex CLI nicht gefunden',
   'main.noOcCli': 'OpenCode-CLI nicht gefunden — bitte zuerst OpenCode installieren',
   'main.noCodexCli': 'Codex CLI nicht gefunden — bitte zuerst Codex installieren',

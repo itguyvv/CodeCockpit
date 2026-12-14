@@ -208,6 +208,7 @@ const ru: Translation = {
   'statusbar.opencodeCli': 'OpenCode: {ver}',
   'statusbar.opencodeMissing': 'CLI OpenCode не найден',
   'statusbar.codexCli': 'Codex: {ver}',
+  'statusbar.codexUsage': 'Тариф {plan} — окно 5 ч: использовано {p}% (сброс через {pr}) · недельное: использовано {s}% (сброс через {sr})',
   'statusbar.codexMissing': 'Codex CLI не найден',
   'main.noOcCli': 'CLI OpenCode не найден — сначала установите OpenCode',
   'main.noCodexCli': 'Codex CLI не найден — сначала установите Codex',

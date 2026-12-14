@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type JSX } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type JSX } from 'react'
 import TerminalHost, { type TerminalHandle } from './components/TerminalHost'
 import Sidebar from './components/Sidebar'
 import NewSessionModal, { type NewSessionOpts } from './components/NewSessionModal'
@@ -6,7 +6,7 @@ import Dashboard from './components/Dashboard'
 import SettingsModal from './components/SettingsModal'
 import RulesModal from './components/RulesModal'
 import { modeLabel, modelLabel, modesForEngine, type SessionState } from './types'
-import type { AppInfo, AppSettings, EngineId, EngineInfo, NativeSessionInfo, SessionStatus } from './api'
+import type { AppInfo, AppSettings, CodexUsage, EngineId, EngineInfo, NativeSessionInfo, SessionStatus } from './api'
 import { I18nProvider, detectLocale, useI18n } from './i18n'
 import { LOCALE_LIST, type LocaleCode } from '../../locales'
 import logoUrl from './assets/logo.png'
@@ -15,6 +15,19 @@ function fmtK(n: number): string {
   if (n < 1000) return String(n)
   if (n < 1_000_000) return `${(n / 1000).toFixed(1)}k`
   return `${(n / 1_000_000).toFixed(2)}M`
+}
+
+/** Locale-neutral compact remaining time ("2h13m" / "5d3h") for usage tooltips */
+function fmtRemaining(resetAt: number): string {
+  const ms = resetAt * 1000 - Date.now()
+  if (!Number.isFinite(ms) || ms <= 0) return '—'
+  const m = Math.floor(ms / 60_000)
+  if (m < 1) return '<1m'
+  const h = Math.floor(m / 60)
+  const d = Math.floor(h / 24)
+  if (d > 0) return `${d}d${h % 24}h`
+  if (h > 0) return `${h}h${m % 60}m`
+  return `${m}m`
 }
 
 function AppInner(): JSX.Element {
@@ -47,6 +60,23 @@ function AppInner(): JSX.Element {
 
   const active = sessions.find((s) => s.id === activeId) ?? null
   const activeStatus = active ? statuses[active.id] ?? null : null
+
+  // Codex subscription usage is account-level: the rollout snapshot is identical for every
+  // codex session, so any one works — take the freshest status that carries it
+  const codexUsage = useMemo<CodexUsage | null>(() => {
+    let best: CodexUsage | null = null
+    let bestAt = -1
+    for (const s of sessions) {
+      if (s.engine !== 'codex') continue
+      const st = statuses[s.id]
+      if (!st?.codexUsage) continue
+      if (st.lastActivity > bestAt) {
+        bestAt = st.lastActivity
+        best = st.codexUsage ?? null
+      }
+    }
+    return best
+  }, [sessions, statuses])
 
   // Engines whose CLI was found and that are enabled in settings (default = enabled)
   const enabledEngines = engineInfos.filter(
@@ -723,6 +753,20 @@ function AppInner(): JSX.Element {
             {appInfo?.opencodeBin
               ? t('statusbar.opencodeCli', { ver: appInfo.opencodeVersion || '?' })
               : t('statusbar.opencodeMissing')}
+          </span>
+        )}
+        {engineTab === 'codex' && codexUsage && (
+          <span
+            className={`status-usage ${Math.max(codexUsage.primaryPercent, codexUsage.secondaryPercent) >= 80 ? 'warn' : ''}`}
+            title={t('statusbar.codexUsage', {
+              plan: codexUsage.plan,
+              p: codexUsage.primaryPercent,
+              pr: fmtRemaining(codexUsage.primaryResetAt),
+              s: codexUsage.secondaryPercent,
+              sr: fmtRemaining(codexUsage.secondaryResetAt)
+            })}
+          >
+            5h {codexUsage.primaryPercent}% · 7d {codexUsage.secondaryPercent}%
           </span>
         )}
         {engineTab === 'claude' &&

@@ -196,6 +196,7 @@ const zhCN: Translation = {
   'statusbar.opencodeCli': 'OpenCode: {ver}',
   'statusbar.opencodeMissing': '未找到 OpenCode CLI',
   'statusbar.codexCli': 'Codex：{ver}',
+  'statusbar.codexUsage': '{plan} 套餐 — 5 小时窗口已用 {p}%（{pr} 后重置）· 周窗口已用 {s}%（{sr} 后重置）',
   'statusbar.codexMissing': '未找到 Codex CLI',
   'main.noOcCli': '未找到 OpenCode CLI — 请先安装 OpenCode',
   'main.noCodexCli': '未找到 Codex CLI——请先安装 Codex',

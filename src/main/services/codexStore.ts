@@ -433,6 +433,11 @@ export class CodexTailer {
                 output_tokens?: number
               }
             }
+            rate_limits?: {
+              primary?: { used_percent?: number; resets_at?: number }
+              secondary?: { used_percent?: number; resets_at?: number }
+              plan_type?: string | null
+            }
           }
         | undefined
       if (!p?.type) return
@@ -463,6 +468,16 @@ export class CodexTailer {
           this.status.costUsd = estimateCodexCost(this.status.model, u)
         }
         this.status.lastActivity = Date.now()
+        const rl = p.rate_limits
+        if (rl?.primary || rl?.secondary) {
+          this.status.codexUsage = {
+            primaryPercent: rl.primary?.used_percent ?? 0,
+            primaryResetAt: rl.primary?.resets_at ?? 0,
+            secondaryPercent: rl.secondary?.used_percent ?? 0,
+            secondaryResetAt: rl.secondary?.resets_at ?? 0,
+            plan: rl.plan_type ?? ''
+          }
+        }
       }
       return
     }

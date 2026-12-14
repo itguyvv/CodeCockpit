@@ -203,6 +203,7 @@ const en = {
   'statusbar.opencodeCli': 'OpenCode: {ver}',
   'statusbar.opencodeMissing': 'OpenCode CLI not found',
   'statusbar.codexCli': 'Codex: {ver}',
+  'statusbar.codexUsage': '{plan} plan — 5h window {p}% used (resets in {pr}) · weekly {s}% used (resets in {sr})',
   'statusbar.codexMissing': 'Codex CLI not found',
   'main.noOcCli': 'OpenCode CLI not found — install OpenCode first',
   'main.noCodexCli': 'Codex CLI not found — install Codex first',

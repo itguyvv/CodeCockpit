@@ -70,6 +70,14 @@ export interface CreatedSession {
   startedAt: number
 }
 
+export interface CodexUsage {
+  primaryPercent: number
+  primaryResetAt: number
+  secondaryPercent: number
+  secondaryResetAt: number
+  plan: string
+}
+
 export interface SessionStatus {
   model: string
   tool: string | null
@@ -86,6 +94,7 @@ export interface SessionStatus {
   lastActivity: number
   eventCount: number
   backgroundTasks: number
+  codexUsage?: CodexUsage
 }
 
 export interface McpServerInfo {

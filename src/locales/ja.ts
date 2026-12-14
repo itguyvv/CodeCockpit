@@ -203,6 +203,7 @@ const ja: Translation = {
   'statusbar.opencodeCli': 'OpenCode: {ver}',
   'statusbar.opencodeMissing': 'OpenCode CLI が見つかりません',
   'statusbar.codexCli': 'Codex：{ver}',
+  'statusbar.codexUsage': '{plan} プラン — 5時間ウィンドウ 使用率 {p}%（{pr} にリセット）· 週間 使用率 {s}%（{sr} にリセット）',
   'statusbar.codexMissing': 'Codex CLI が見つかりません',
   'main.noOcCli': 'OpenCode CLI が見つかりません — 先に OpenCode をインストールしてください',
   'main.noCodexCli': 'Codex CLI が見つかりません。Codex を先にインストールしてください',

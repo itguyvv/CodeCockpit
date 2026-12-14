@@ -210,6 +210,7 @@ const fr: Translation = {
   'statusbar.opencodeCli': 'OpenCode : {ver}',
   'statusbar.opencodeMissing': 'CLI OpenCode introuvable',
   'statusbar.codexCli': 'Codex : {ver}',
+  'statusbar.codexUsage': 'Forfait {plan} — fenêtre 5 h : {p}% utilisé (réinitialisation dans {pr}) · hebdomadaire : {s}% utilisé (réinitialisation dans {sr})',
   'statusbar.codexMissing': 'CLI Codex introuvable',
   'main.noOcCli': 'CLI OpenCode introuvable — installez d’abord OpenCode',
   'main.noCodexCli': 'CLI Codex introuvable — installez d’abord Codex',

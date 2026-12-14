@@ -21,12 +21,28 @@ export interface SessionStatus {
   backgroundTasks: number
   /** Latest plan list (claude TodoWrite / codex update_plan / openCode todowrite), if any */
   todos?: TodoItem[]
+  /** Codex subscription usage snapshot (codex only; refreshed on each model turn) */
+  codexUsage?: CodexUsage
 }
 
 export interface TodoItem {
   content: string
   status: string
   activeForm?: string
+}
+
+/** Codex subscription rate-limit snapshot (carried by the rollout's token_count events) */
+export interface CodexUsage {
+  /** Percent used of the 5-hour rolling window */
+  primaryPercent: number
+  /** Unix seconds when the 5-hour window resets */
+  primaryResetAt: number
+  /** Percent used of the weekly window */
+  secondaryPercent: number
+  /** Unix seconds when the weekly window resets */
+  secondaryResetAt: number
+  /** ChatGPT plan type (plus / pro / …) */
+  plan: string
 }
 
 /** Normalize an engine's todo payload into TodoItem[]; returns undefined when unusable */

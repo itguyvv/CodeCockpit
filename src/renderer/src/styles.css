@@ -779,6 +779,16 @@ input:focus {
   font-weight: 600;
 }
 
+/* Codex subscription usage chip (5h / weekly windows) */
+.status-usage {
+  color: var(--fg-dim);
+  letter-spacing: 0.02em;
+}
+
+.status-usage.warn {
+  color: #d9a343;
+}
+
 .status-hint {
   margin-left: auto;
   opacity: 0.75;

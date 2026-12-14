@@ -200,6 +200,7 @@ const ko: Translation = {
   'statusbar.opencodeCli': 'OpenCode: {ver}',
   'statusbar.opencodeMissing': 'OpenCode CLI를 찾을 수 없습니다',
   'statusbar.codexCli': 'Codex: {ver}',
+  'statusbar.codexUsage': '{plan} 플랜 — 5시간 창 사용률 {p}%({pr} 후 초기화) · 주간 사용률 {s}%({sr} 후 초기화)',
   'statusbar.codexMissing': 'Codex CLI를 찾을 수 없습니다',
   'main.noOcCli': 'OpenCode CLI를 찾을 수 없습니다 — 먼저 OpenCode를 설치하세요',
   'main.noCodexCli': 'Codex CLI를 찾을 수 없습니다. 먼저 Codex를 설치하세요',

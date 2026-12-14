@@ -209,6 +209,7 @@ const es: Translation = {
   'statusbar.opencodeCli': 'OpenCode: {ver}',
   'statusbar.opencodeMissing': 'No se encontró la CLI de OpenCode',
   'statusbar.codexCli': 'Codex: {ver}',
+  'statusbar.codexUsage': 'Plan {plan} — ventana de 5 h: {p}% usado (se reinicia en {pr}) · semanal: {s}% usado (se reinicia en {sr})',
   'statusbar.codexMissing': 'CLI de Codex no encontrada',
   'main.noOcCli': 'No se encontró la CLI de OpenCode — instale OpenCode primero',
   'main.noCodexCli': 'CLI de Codex no encontrada: instale Codex primero',

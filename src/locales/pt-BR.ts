@@ -209,6 +209,7 @@ const ptBR: Translation = {
   'statusbar.opencodeCli': 'OpenCode: {ver}',
   'statusbar.opencodeMissing': 'CLI do OpenCode não encontrada',
   'statusbar.codexCli': 'Codex: {ver}',
+  'statusbar.codexUsage': 'Plano {plan} — janela de 5 h: {p}% usado (reinicia em {pr}) · semanal: {s}% usado (reinicia em {sr})',
   'statusbar.codexMissing': 'CLI do Codex não encontrada',
   'main.noOcCli': 'CLI do OpenCode não encontrada — instale o OpenCode primeiro',
   'main.noCodexCli': 'CLI do Codex não encontrada — instale o Codex primeiro',

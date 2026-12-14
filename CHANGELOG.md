@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- **Codex subscription usage is now visible at a glance.** The status bar shows the ChatGPT plan's two rate-limit windows — the 5-hour rolling window and the weekly window — as `5h 10% · 7d 21%`, with the plan type and reset countdowns in the tooltip. The numbers come from the same codex rollout files the app already tails (each model turn carries the account's rate-limit snapshot), so there are no extra API calls, and the chip turns amber once either window passes 80%.
+
 ### Fixed
 
 - **Mouse-wheel scrolling through codex history moved one line per notch.** Codex scrolls its transcript exactly one line per SGR mouse report, and xterm.js forwards at most one report per wheel event while dropping small deltas — a full notch crawled a single line, and high-resolution wheels fared even worse. While the application has mouse tracking enabled, the terminal now synthesizes one report per ~40px of wheel delta (three lines per standard notch) with fractional accumulation, so browsing history feels like a normal scroll; engines without mouse reporting keep the native scrollback behavior.

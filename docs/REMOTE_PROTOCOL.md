@@ -181,6 +181,11 @@ cacheRead/cacheWrite: number`, `costUsd: number`, `turns: number`,
 `todos?: TodoItem[]` — latest plan list (`{content, status: pending|in_progress|
 completed, activeForm?}`), populated by claude TodoWrite / codex update_plan /
 openCode todowrite; absent until the agent first publishes a plan.
+`codexUsage?: CodexUsage` — codex-only subscription usage snapshot carried by
+every model turn's `token_count` rollout event: `{primaryPercent, primaryResetAt,
+secondaryPercent, secondaryResetAt, plan}`; percents are 0-100 of the 5-hour /
+weekly windows, `*ResetAt` are unix seconds, `plan` is the ChatGPT plan type
+(`plus`, `pro`, …). Account-level: identical across all codex sessions.
 
 ## Client behavior notes
 
