@@ -13,6 +13,8 @@ interface Entry {
   offs: Array<() => void>
   /** Timestamp until which mouse reports are suppressed (right-click → paste commit window) */
   mouseQuietUntil: number
+  /** Fractional wheel lines accumulated but not yet emitted as mouse reports */
+  wheelPartial: number
 }
 
 // #RRGGBB only: the addon rejects alpha colors for decoration backgrounds
@@ -552,7 +554,7 @@ const TerminalHost = forwardRef<TerminalHandle, { scrollback: number; engineOf: 
     const getDims = (): { cols: number; rows: number } => {
       if (!attachedId.current) {
         const { term, fit, search } = createTerm(scrollbackRef.current)
-        const entry: Entry = { term, fit, search, offs: [], mouseQuietUntil: 0 }
+        const entry: Entry = { term, fit, search, offs: [], mouseQuietUntil: 0, wheelPartial: 0 }
         entries.current.set(PENDING, entry)
         if (hostRef.current && !term.element) {
           term.open(hostRef.current)
@@ -581,7 +583,7 @@ const TerminalHost = forwardRef<TerminalHandle, { scrollback: number; engineOf: 
       const prev = entries.current.get(attachedId.current ?? '')
       prev?.term.element?.remove()
       const { term, fit, search } = createTerm(scrollbackRef.current)
-      const entry: Entry = { term, fit, search, offs: [], mouseQuietUntil: 0 }
+      const entry: Entry = { term, fit, search, offs: [], mouseQuietUntil: 0, wheelPartial: 0 }
       entries.current.set(id, entry)
       if (hostRef.current) {
         term.open(hostRef.current)
@@ -621,7 +623,7 @@ const TerminalHost = forwardRef<TerminalHandle, { scrollback: number; engineOf: 
       const prev = entries.current.get(attachedId.current ?? '')
       prev?.term.element?.remove()
       const { term, fit, search } = createTerm(scrollbackRef.current)
-      const entry: Entry = { term, fit, search, offs: [], mouseQuietUntil: 0 }
+      const entry: Entry = { term, fit, search, offs: [], mouseQuietUntil: 0, wheelPartial: 0 }
       entries.current.set(id, entry)
       if (hostRef.current) {
         term.open(hostRef.current)
@@ -737,6 +739,46 @@ const TerminalHost = forwardRef<TerminalHandle, { scrollback: number; engineOf: 
     }
     host.addEventListener('dragover', onDragOver)
     host.addEventListener('drop', onDrop)
+    // TUIs that read mouse reports (codex) scroll exactly one line per SGR wheel report, and
+    // xterm.js forwards at most one report per wheel event while dropping small deltas — one
+    // notch moves one line, so history browsing crawls. Intercept the wheel in the capture
+    // phase (before xterm sees it) and synthesize one report per ~40px of delta — three lines
+    // per standard 120px notch, fractionally accumulated for high-resolution wheels. Only
+    // active while the application has mouse tracking on; native scrollback is untouched.
+    const onWheel = (e: WheelEvent): void => {
+      const id = attachedId.current
+      const entry = id ? entries.current.get(id) : null
+      if (!entry || !id || e.shiftKey) return
+      if ((e.target as HTMLElement).closest('.term-find')) return
+      if (entry.term.modes.mouseTrackingMode === 'none') return
+      e.preventDefault()
+      e.stopPropagation()
+      if (Date.now() < entry.mouseQuietUntil) return
+      let lines: number
+      if (e.deltaMode === WheelEvent.DOM_DELTA_LINE) lines = Math.abs(e.deltaY)
+      else if (e.deltaMode === WheelEvent.DOM_DELTA_PAGE) lines = Math.abs(e.deltaY) * entry.term.rows
+      else lines = Math.abs(e.deltaY) / 40
+      entry.wheelPartial += lines
+      let n = Math.floor(entry.wheelPartial)
+      if (n <= 0) return
+      entry.wheelPartial -= n
+      if (n > 30) n = 30
+      const screen = entry.term.element?.querySelector('.xterm-screen') as HTMLElement | null
+      const cols = entry.term.cols
+      const rows = entry.term.rows
+      let col = 1
+      let row = 1
+      if (screen) {
+        const r = screen.getBoundingClientRect()
+        if (r.width > 0 && r.height > 0) {
+          col = Math.max(1, Math.min(cols, Math.floor((e.clientX - r.left) / (r.width / cols)) + 1))
+          row = Math.max(1, Math.min(rows, Math.floor((e.clientY - r.top) / (r.height / rows)) + 1))
+        }
+      }
+      const report = `\x1b[<${e.deltaY < 0 ? 64 : 65};${col};${row}M`
+      if (window.api) window.api.input(id, report.repeat(n))
+    }
+    host.addEventListener('wheel', onWheel, { capture: true, passive: false })
     const preventNav = (e: DragEvent): void => {
       e.preventDefault()
     }
@@ -759,6 +801,7 @@ const TerminalHost = forwardRef<TerminalHandle, { scrollback: number; engineOf: 
       host.removeEventListener('mousedown', onMouseDown)
       host.removeEventListener('dragover', onDragOver)
       host.removeEventListener('drop', onDrop)
+      host.removeEventListener('wheel', onWheel, true)
       window.removeEventListener('dragover', preventNav)
       window.removeEventListener('drop', preventNav)
       ro.disconnect()
