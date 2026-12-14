@@ -15,6 +15,10 @@ interface Entry {
   mouseQuietUntil: number
   /** Fractional wheel lines accumulated but not yet emitted as mouse reports */
   wheelPartial: number
+  /** Velocity ramp multiplier for wheel acceleration (1 = none; decays toward 1 when idle) */
+  wheelSpeed: number
+  /** Timestamp of the last intercepted wheel event (velocity measurement) */
+  wheelLastAt: number
 }
 
 // #RRGGBB only: the addon rejects alpha colors for decoration backgrounds
@@ -554,7 +558,7 @@ const TerminalHost = forwardRef<TerminalHandle, { scrollback: number; engineOf: 
     const getDims = (): { cols: number; rows: number } => {
       if (!attachedId.current) {
         const { term, fit, search } = createTerm(scrollbackRef.current)
-        const entry: Entry = { term, fit, search, offs: [], mouseQuietUntil: 0, wheelPartial: 0 }
+        const entry: Entry = { term, fit, search, offs: [], mouseQuietUntil: 0, wheelPartial: 0, wheelSpeed: 1, wheelLastAt: 0 }
         entries.current.set(PENDING, entry)
         if (hostRef.current && !term.element) {
           term.open(hostRef.current)
@@ -583,7 +587,7 @@ const TerminalHost = forwardRef<TerminalHandle, { scrollback: number; engineOf: 
       const prev = entries.current.get(attachedId.current ?? '')
       prev?.term.element?.remove()
       const { term, fit, search } = createTerm(scrollbackRef.current)
-      const entry: Entry = { term, fit, search, offs: [], mouseQuietUntil: 0, wheelPartial: 0 }
+      const entry: Entry = { term, fit, search, offs: [], mouseQuietUntil: 0, wheelPartial: 0, wheelSpeed: 1, wheelLastAt: 0 }
       entries.current.set(id, entry)
       if (hostRef.current) {
         term.open(hostRef.current)
@@ -623,7 +627,7 @@ const TerminalHost = forwardRef<TerminalHandle, { scrollback: number; engineOf: 
       const prev = entries.current.get(attachedId.current ?? '')
       prev?.term.element?.remove()
       const { term, fit, search } = createTerm(scrollbackRef.current)
-      const entry: Entry = { term, fit, search, offs: [], mouseQuietUntil: 0, wheelPartial: 0 }
+      const entry: Entry = { term, fit, search, offs: [], mouseQuietUntil: 0, wheelPartial: 0, wheelSpeed: 1, wheelLastAt: 0 }
       entries.current.set(id, entry)
       if (hostRef.current) {
         term.open(hostRef.current)
@@ -743,8 +747,9 @@ const TerminalHost = forwardRef<TerminalHandle, { scrollback: number; engineOf: 
     // xterm.js forwards at most one report per wheel event while dropping small deltas — one
     // notch moves one line, so history browsing crawls. Intercept the wheel in the capture
     // phase (before xterm sees it) and synthesize one report per ~40px of delta — three lines
-    // per standard 120px notch, fractionally accumulated for high-resolution wheels. Only
-    // active while the application has mouse tracking on; native scrollback is untouched.
+    // per standard 120px notch, velocity-accelerated for fast scrolling, fractionally
+    // accumulated for high-resolution wheels. Only active while the application has mouse
+    // tracking on; native scrollback is untouched.
     const onWheel = (e: WheelEvent): void => {
       const id = attachedId.current
       const entry = id ? entries.current.get(id) : null
@@ -754,11 +759,20 @@ const TerminalHost = forwardRef<TerminalHandle, { scrollback: number; engineOf: 
       e.preventDefault()
       e.stopPropagation()
       if (Date.now() < entry.mouseQuietUntil) return
-      let lines: number
-      if (e.deltaMode === WheelEvent.DOM_DELTA_LINE) lines = Math.abs(e.deltaY)
-      else if (e.deltaMode === WheelEvent.DOM_DELTA_PAGE) lines = Math.abs(e.deltaY) * entry.term.rows
-      else lines = Math.abs(e.deltaY) / 40
-      entry.wheelPartial += lines
+      let raw: number
+      if (e.deltaMode === WheelEvent.DOM_DELTA_LINE) raw = Math.abs(e.deltaY)
+      else if (e.deltaMode === WheelEvent.DOM_DELTA_PAGE) raw = Math.abs(e.deltaY) * entry.term.rows
+      else raw = Math.abs(e.deltaY) / 40
+      // Velocity ramp (k9s-style): rapid successive notches accelerate 3 → ~9 lines per
+      // notch, and the multiplier decays back to 1 within about a second of slowing down.
+      // Large per-event deltas already carry their own velocity (trackpad momentum) —
+      // exempt them so momentum is not amplified twice.
+      const now = Date.now()
+      const gap = entry.wheelLastAt ? Math.min(now - entry.wheelLastAt, 2000) : 2000
+      entry.wheelLastAt = now
+      entry.wheelSpeed = 1 + (entry.wheelSpeed - 1) * Math.exp(-gap / 300)
+      if (gap < 150 && raw <= 3) entry.wheelSpeed = Math.min(3, entry.wheelSpeed + 0.5)
+      entry.wheelPartial += raw * entry.wheelSpeed
       let n = Math.floor(entry.wheelPartial)
       if (n <= 0) return
       entry.wheelPartial -= n
