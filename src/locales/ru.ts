@@ -139,6 +139,9 @@ const ru: Translation = {
   'settings.defaultMode': 'Режим разрешений по умолчанию',
   'settings.defaultModel': 'Модель по умолчанию',
   'settings.saveDefaults': 'Сохранить значения',
+  'settings.maxHistory': 'Макс. число показанных сессий',
+  'settings.maxHistoryHint':
+    'История ограничена N последними активными сессиями. Завершённые проекты можно убрать через правый клик в боковой панели.',
   'settings.defaultScrollback': 'Буфер прокрутки терминала',
   'settings.scrollbackHint': 'Строк прокрутки, сохраняемых в каждом терминале. Применяется к терминалам, открытым после изменения.',
   'settings.defaultsSaved': 'Сохранено — применяется к сессиям, созданным с этого момента',

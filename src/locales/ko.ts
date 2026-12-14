@@ -134,6 +134,9 @@ const ko: Translation = {
   'settings.defaultMode': '기본 권한 모드',
   'settings.defaultModel': '기본 모델',
   'settings.saveDefaults': '기본값 저장',
+  'settings.maxHistory': '기록 세션 최대 표시 수',
+  'settings.maxHistoryHint':
+    '기록은 마지막 활동 기준 최근 N개까지 표시됩니다. 완료된 프로젝트는 사이드바 그룹을 마우스 오른쪽 버튼으로 클릭해 "프로젝트 제거"로 슬롯을 비울 수 있습니다. 해당 디렉터리에서 세션을 다시 시작하면 자동으로 복원됩니다.',
   'settings.defaultScrollback': '터미널 스크롤백',
   'settings.scrollbackHint': '터미널마다 유지되는 스크롤백 줄 수입니다. 변경 후 열리는 터미널에 적용됩니다.',
   'settings.defaultsSaved': '기본값 저장 완료 — 이후 새 세션에 적용됩니다',

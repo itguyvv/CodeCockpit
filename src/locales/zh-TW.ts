@@ -131,6 +131,8 @@ const zhTW: Translation = {
   'settings.defaultMode': '預設權限模式',
   'settings.defaultModel': '預設模型',
   'settings.saveDefaults': '儲存預設設定',
+  'settings.maxHistory': '歷史會話最大顯示數',
+  'settings.maxHistoryHint': '歷史會話按最後活動時間取前 N 條。完成的專案可在側欄分組上右鍵「移除專案」騰出名額，重新在該目錄開會話會自動恢復。',
   'settings.defaultScrollback': '終端回溯行數',
   'settings.scrollbackHint': '每個終端保留的可回看行數，對修改後新開的終端生效。',
   'settings.defaultsSaved': '預設設定已儲存，之後新增的工作階段生效',

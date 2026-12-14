@@ -51,6 +51,7 @@ export default function SettingsModal({
   const [defaultMode, setDefaultMode] = useState('default')
   const [defaultModel, setDefaultModel] = useState('')
   const [scrollback, setScrollback] = useState(2000)
+  const [maxHistory, setMaxHistory] = useState(500)
   const [notifyOnIdle, setNotifyOnIdle] = useState(false)
   const [notifyOnFocusSession, setNotifyOnFocusSession] = useState(false)
   const [checkUpdates, setCheckUpdates] = useState(true)
@@ -76,6 +77,7 @@ export default function SettingsModal({
       setDefaultMode(s.defaultMode || 'default')
       setDefaultModel(s.defaultModel || '')
       setScrollback(s.scrollback ?? 2000)
+      setMaxHistory(Number(s.maxHistory) > 0 ? Number(s.maxHistory) : 500)
       setNotifyOnIdle(s.notifyOnIdle === true)
       setNotifyOnFocusSession(s.notifyOnFocusSession === true)
       setCheckUpdates(s.checkUpdates !== false)
@@ -128,10 +130,12 @@ export default function SettingsModal({
   }
 
   const saveDefaults = (): void => {
-    void window.api.setSettings({ defaultMode, defaultModel, scrollback }).then(() => {
-      onSettingsChanged({ scrollback })
-      onNotify(t('settings.defaultsSaved'))
-    })
+    void window.api
+      .setSettings({ defaultMode, defaultModel, scrollback, maxHistory: Math.max(1, Math.floor(Number(maxHistory) || 500)) })
+      .then(() => {
+        onSettingsChanged({ scrollback, maxHistory })
+        onNotify(t('settings.defaultsSaved'))
+      })
   }
 
   const setNotify = (key: 'notifyOnIdle' | 'notifyOnFocusSession', value: boolean): void => {
@@ -375,6 +379,18 @@ export default function SettingsModal({
                   ))}
                 </select>
               </div>
+              <div className="settings-row">
+                <label title={t('settings.maxHistoryHint')}>{t('settings.maxHistory')}</label>
+                <input
+                  type="number"
+                  min={1}
+                  step={10}
+                  style={{ width: '6.5em' }}
+                  value={maxHistory}
+                  onChange={(e) => setMaxHistory(Number(e.target.value) || 0)}
+                />
+              </div>
+              <p className="settings-hint">{t('settings.maxHistoryHint')}</p>
               <p className="settings-hint">{t('settings.scrollbackHint')}</p>
               <div className="settings-actions">
                 <button className="primary" onClick={saveDefaults}>

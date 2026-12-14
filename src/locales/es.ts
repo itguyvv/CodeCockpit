@@ -140,6 +140,9 @@ const es: Translation = {
   'settings.defaultMode': 'Modo de permisos predeterminado',
   'settings.defaultModel': 'Modelo predeterminado',
   'settings.saveDefaults': 'Guardar valores predeterminados',
+  'settings.maxHistory': 'Número máx. de sesiones mostradas',
+  'settings.maxHistoryHint':
+    'El historial se limita a las N sesiones más recientes. Quita los proyectos terminados desde la barra lateral para liberar espacio.',
   'settings.defaultScrollback': 'Desplazamiento del terminal',
   'settings.scrollbackHint': 'Líneas que conserva cada terminal para desplazarse hacia atrás. Se aplica a los terminales abiertos tras el cambio.',
   'settings.defaultsSaved': 'Guardado — se aplicará a las sesiones creadas a partir de ahora',

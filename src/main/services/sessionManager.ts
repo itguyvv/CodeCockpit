@@ -11,6 +11,7 @@ import { t } from './i18n'
 import { findGitBash } from './claude'
 import {
   scanNativeSessions,
+  historyLimit,
   listExistingSessionIds,
   sniffNewSessionFile,
   deleteNativeSession,
@@ -737,7 +738,7 @@ export function listNativeSessions(engine: EngineId = 'claude', limit?: number):
     items.map((s) => ({ ...s, engine }))
   const list: NativeSessionInfo[] = tag(
     engine === 'opencode'
-      ? scanOpenCodeSessions(limit ?? 60).map((s) => ({
+      ? scanOpenCodeSessions(limit ?? historyLimit()).map((s) => ({
           sessionId: s.sessionId,
           cwd: s.cwd,
           title: s.title || t('history.noTitle'),
@@ -748,8 +749,8 @@ export function listNativeSessions(engine: EngineId = 'claude', limit?: number):
           engine
         }))
       : engine === 'codex'
-        ? scanCodexSessions(limit ?? 60)
-        : scanNativeSessions(limit ?? 60)
+        ? scanCodexSessions(limit ?? historyLimit())
+        : scanNativeSessions(limit ?? historyLimit())
   )
   const titles = loadTitles()
   for (const item of list) {

@@ -137,6 +137,9 @@ const en = {
   'settings.defaultMode': 'Default permission mode',
   'settings.defaultModel': 'Default model',
   'settings.saveDefaults': 'Save defaults',
+  'settings.maxHistory': 'Max history sessions shown',
+  'settings.maxHistoryHint':
+    'History is capped at the N most recently active sessions. Remove finished projects from the sidebar to free up slots.',
   'settings.defaultScrollback': 'Terminal scrollback',
   'settings.scrollbackHint': 'Lines kept per terminal for scrolling back. Applies to terminals opened after the change.',
   'settings.defaultsSaved': 'Defaults saved — applies to sessions created from now on',

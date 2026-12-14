@@ -46,6 +46,7 @@ const api = {
     engines?: Record<string, boolean>
     confirmExit?: boolean
     scrollback?: number
+    maxHistory?: number
     notifyOnIdle?: boolean
     notifyOnFocusSession?: boolean
     checkUpdates?: boolean
@@ -59,6 +60,7 @@ const api = {
     engines?: Record<string, boolean>
     confirmExit?: boolean
     scrollback?: number
+    maxHistory?: number
     checkUpdates?: boolean
   }): Promise<{
     lastCwd?: string
